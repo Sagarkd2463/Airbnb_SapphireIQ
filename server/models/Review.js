@@ -1,17 +1,39 @@
 import mongoose from "mongoose";
 
+// Host response subdocument
+const hostResponseSchema = new mongoose.Schema(
+  {
+    message: {
+      type: String,
+      trim: true,
+      maxlength: 1500,
+      default: "",
+    },
+
+    respondedAt: {
+      type: Date,
+      default: null,
+    },
+  },
+  {
+    _id: false,
+  },
+);
+
 const reviewSchema = new mongoose.Schema(
   {
     listing: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Listing",
       required: true,
+      index: true,
     },
 
     guest: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
+      index: true,
     },
 
     booking: {
@@ -35,7 +57,17 @@ const reviewSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
+      minlength: 1,
       maxlength: 1000,
+      validate: {
+        validator: (value) => value.trim().length > 0,
+        message: "Review comment cannot be empty",
+      },
+    },
+
+    hostResponse: {
+      type: hostResponseSchema,
+      default: () => ({}),
     },
   },
   {
@@ -54,9 +86,15 @@ reviewSchema.index(
   },
 );
 
-// Get listing reviews efficiently
+// Efficient listing review retrieval
 reviewSchema.index({
   listing: 1,
+  createdAt: -1,
+});
+
+// Efficient guest review retrieval
+reviewSchema.index({
+  guest: 1,
   createdAt: -1,
 });
 

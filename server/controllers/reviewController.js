@@ -1,35 +1,64 @@
 import {
   createReviewService,
   getListingReviewsService,
+  respondToReviewService,
+  deleteReviewService,
 } from "../services/reviewService.js";
 
-// Create review
 export const createReview = async (req, res) => {
-  const { bookingId, rating, comment } = req.body;
+  const { bookingId, rating, comment = "" } = req.body || {};
 
-  const result = await createReviewService({
+  const review = await createReviewService({
     bookingId,
-    userId: req.user._id,
     rating,
     comment,
+    userId: req.user._id,
   });
 
   return res.status(201).json({
     success: true,
-    message: "Review created successfully",
-    data: result,
+    message: "Review submitted successfully",
+    data: review,
   });
 };
 
-// Get listing reviews
 export const getListingReviews = async (req, res) => {
-  const { listingId } = req.params;
-
-  const result = await getListingReviewsService(listingId);
+  const result = await getListingReviewsService({
+    listingId: req.params.listingId,
+    query: req.query,
+  });
 
   return res.status(200).json({
     success: true,
-    message: "Review Fetched Successfully",
-    data: result,
+    data: result.items,
+    pagination: result.pagination,
+  });
+};
+
+export const respondToReview = async (req, res) => {
+  const { response } = req.body || {};
+
+  const review = await respondToReviewService({
+    reviewId: req.params.reviewId,
+    response,
+    userId: req.user._id,
+  });
+
+  return res.status(200).json({
+    success: true,
+    message: "Response saved successfully",
+    data: review,
+  });
+};
+
+export const deleteReview = async (req, res) => {
+  await deleteReviewService({
+    reviewId: req.params.reviewId,
+    user: req.user,
+  });
+
+  return res.status(200).json({
+    success: true,
+    message: "Review deleted successfully",
   });
 };

@@ -4,21 +4,28 @@ const userSchema = new mongoose.Schema(
   {
     name: {
       type: String,
-      required: true,
+      required: [true, "Name is required"],
       trim: true,
+      minlength: 2,
+      maxlength: 100,
     },
 
     email: {
       type: String,
-      required: true,
+      required: [true, "Email is required"],
       unique: true,
       lowercase: true,
       trim: true,
+      match: [
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+        "Please provide a valid email address",
+      ],
     },
 
     password: {
       type: String,
-      required: true,
+      required: [true, "Password is required"],
+      minlength: 8,
       select: false,
     },
 
@@ -26,22 +33,42 @@ const userSchema = new mongoose.Schema(
       type: String,
       enum: ["guest", "host", "admin"],
       default: "guest",
+      index: true,
     },
 
     phone: {
       type: String,
       default: "",
+      trim: true,
     },
 
     profileImage: {
       type: String,
       default: "",
+      trim: true,
+    },
+
+    // Admin account management
+    isBlocked: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+
+    blockedAt: {
+      type: Date,
+      default: null,
     },
   },
   {
     timestamps: true,
   },
 );
+
+// Useful for admin user listing
+userSchema.index({
+  createdAt: -1,
+});
 
 const User = mongoose.model("User", userSchema);
 
