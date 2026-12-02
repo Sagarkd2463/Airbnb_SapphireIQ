@@ -1,4 +1,4 @@
-export function getPagination(query, defaults = {}) {
+export const getPagination = (query, defaults = {}) => {
   const page = Math.max(
     1,
     Number.parseInt(query.page, 10) || defaults.page || 1,
@@ -8,8 +8,8 @@ export function getPagination(query, defaults = {}) {
     Math.max(1, Number.parseInt(query.limit, 10) || defaults.limit || 20),
   );
   return { page, limit, skip: (page - 1) * limit };
-}
+};
 
-export function paginationMeta(total, page, limit) {
+export const paginationMeta = (total, page, limit) => {
   return { total, page, limit, pages: Math.ceil(total / limit) };
-}
+};

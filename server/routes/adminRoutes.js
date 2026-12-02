@@ -12,6 +12,14 @@ import {
   listAuditLogs,
 } from "../controllers/adminController.js";
 
+import {
+  updateUserBlockedSchema,
+  updateReportAdminSchema,
+  adminUserParamsSchema,
+  adminReportParamsSchema,
+  adminQuerySchema,
+} from "../validations/admin.validation.js";
+
 const router = express.Router();
 
 // Apply authentication and admin authorization
@@ -21,16 +29,26 @@ router.use(authenticateUser, requireAdmin);
 router.get("/dashboard", getAdminDashboard);
 
 // User Management
-router.get("/users", listAdminUsers);
+router.get("/users", adminQuerySchema, listAdminUsers);
 
-router.patch("/users/:id/status", setUserBlocked);
+router.patch(
+  "/users/:id/status",
+  adminUserParamsSchema,
+  updateUserBlockedSchema,
+  setUserBlocked,
+);
 
 // Report Management
-router.get("/reports", listAdminReports);
+router.get("/reports", adminQuerySchema, listAdminReports);
 
-router.patch("/reports/:id", updateReport);
+router.patch(
+  "/reports/:id",
+  adminReportParamsSchema,
+  updateReportAdminSchema,
+  updateReport,
+);
 
 // Audit Logs
-router.get("/audit-logs", listAuditLogs);
+router.get("/audit-logs", adminQuerySchema, listAuditLogs);
 
 export default router;

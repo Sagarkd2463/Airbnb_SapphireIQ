@@ -11,20 +11,26 @@ import {
 
 import { authUser, adminOnly } from "../middleware/authMiddleware.js";
 
+import {
+  updateProfileSchema,
+  userIdSchema,
+  userQuerySchema,
+} from "../validations/user.validation.js";
+
 const router = express.Router();
 
 // Logged-in user routes
 router.get("/profile", authUser, getMyProfile);
 
-router.put("/profile", authUser, updateMyProfile);
+router.put("/profile", authUser, updateProfileSchema, updateMyProfile);
 
 // Admin routes
-router.get("/", authUser, adminOnly, getAllUsers);
+router.get("/", authUser, adminOnly, userQuerySchema, getAllUsers);
 
-router.get("/:id", authUser, adminOnly, getUserById);
+router.get("/:id", authUser, adminOnly, userIdSchema, getUserById);
 
 router.get("/email", authUser, adminOnly, getUserByEmail);
 
-router.delete("/:id", authUser, adminOnly, deleteUser);
+router.delete("/:id", authUser, adminOnly, userIdSchema, deleteUser);
 
 export default router;

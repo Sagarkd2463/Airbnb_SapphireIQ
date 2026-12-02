@@ -12,6 +12,12 @@ import {
   stripeWebhook,
 } from "../controllers/paymentController.js";
 
+import {
+  bookingPaymentParamsSchema,
+  checkoutVerificationSchema,
+  refundPaymentSchema,
+} from "../validations/payment.validation.js";
+
 const router = express.Router();
 const webhookRouter = express.Router();
 
@@ -27,14 +33,26 @@ router.post(
   "/checkout/:bookingId",
   authenticateUser,
   authorizeRoles("guest"),
+  bookingPaymentParamsSchema,
   createCheckoutSession,
 );
 
 // Verify checkout session
-router.get("/verify/:sessionId", authenticateUser, verifyCheckoutSession);
+router.get(
+  "/verify/:sessionId",
+  authenticateUser,
+  checkoutVerificationSchema,
+  verifyCheckoutSession,
+);
 
 // Refund - host/admin authorization is checked in the service.
-router.post("/refund/:bookingId", authenticateUser, refundBookingPayment);
+router.post(
+  "/refund/:bookingId",
+  authenticateUser,
+  bookingPaymentParamsSchema,
+  refundPaymentSchema,
+  refundBookingPayment,
+);
 
 export { webhookRouter as stripeWebhookRouter };
 

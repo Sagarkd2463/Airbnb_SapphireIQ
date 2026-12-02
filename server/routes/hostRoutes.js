@@ -12,6 +12,11 @@ import {
   updateHostBookingStatus,
 } from "../controllers/hostController.js";
 
+import {
+  bookingIdSchema,
+  updateBookingStatusSchema,
+} from "../validations/booking.validation.js";
+
 const router = express.Router();
 
 // Authentication and role authorization
@@ -27,6 +32,11 @@ router.get("/listings", getHostListings);
 router.get("/bookings", getHostBookings);
 
 // Update Booking Status
-router.patch("/bookings/:bookingId/status", updateHostBookingStatus);
+router.patch(
+  "/bookings/:bookingId/status",
+  bookingIdSchema,
+  updateBookingStatusSchema,
+  updateHostBookingStatus,
+);
 
 export default router;

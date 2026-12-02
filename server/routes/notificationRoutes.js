@@ -9,21 +9,26 @@ import {
   deleteNotification,
 } from "../controllers/notificationController.js";
 
+import {
+  notificationIdSchema,
+  notificationQuerySchema,
+} from "../validations/notification.validation.js";
+
 const router = express.Router();
 
 // All notification routes require authentication
 router.use(authenticateUser);
 
 // Get logged-in user's notifications
-router.get("/", listNotifications);
+router.get("/", notificationQuerySchema, listNotifications);
 
 // Mark all notifications as read
 router.patch("/read-all", markAllNotificationsRead);
 
 // Mark a specific notification as read
-router.patch("/:id/read", markNotificationRead);
+router.patch("/:id/read", notificationIdSchema, markNotificationRead);
 
 // Delete a specific notification
-router.delete("/:id", deleteNotification);
+router.delete("/:id", notificationIdSchema, deleteNotification);
 
 export default router;
